@@ -1,0 +1,202 @@
+﻿<!doctype html>
+<html lang="zh-Hant" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>藏經閣 · CBETA 佛典閱覽室</title>
+  <link rel="stylesheet" href="/static/style.css?v=9">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="藏經目錄">
+      <div class="brand">
+        <a href="#/" class="brand-link">
+          <span class="brand-seal">藏</span>
+          <span class="brand-text">
+            <strong>藏經閣</strong>
+            <small id="versionLabel">CBETA 2026-12</small>
+          </span>
+        </a>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" title="關閉目錄" aria-label="關閉目錄">✕</button>
+      </div>
+
+      <div class="search-box" id="searchBox">
+        <input type="search" id="searchInput" placeholder="搜尋經號或經名… 如 T0279、華嚴、心經" autocomplete="off">
+      </div>
+
+      <div class="canon-bar" id="canonSelectWrap">
+        <select id="canonSelect" aria-label="選擇藏經分類"></select>
+      </div>
+
+      <div class="list-tabs">
+        <button class="tab-btn active" data-tab="catalog" id="tabCatalog">經典目錄</button>
+        <button class="tab-btn" data-tab="toc" id="tabToc" hidden>章節目錄</button>
+        <button class="tab-btn" data-tab="bookmarks" id="tabBookmarks">書籤</button>
+      </div>
+
+      <div class="list-meta" id="listMeta">載入目錄中…</div>
+      <div class="work-list" id="workList" role="list"></div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="toggleSidebarBtn" title="目錄側欄" aria-label="目錄側欄">☰</button>
+          <div class="breadcrumb" id="breadcrumb">CBETA 佛典閱覽室</div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="view-mode" id="viewModeWrap" hidden>
+            <button class="seg-btn active" data-mode="source">原文</button>
+            <button class="seg-btn" data-mode="translation">譯文</button>
+          </div>
+          <select id="translationSelect" class="mini-select" hidden aria-label="選擇譯本"></select>
+
+          <button class="icon-btn" id="bookmarkBtn" title="收藏書籤" aria-label="收藏書籤" hidden>☆</button>
+          <a class="icon-btn" id="downloadBtn" title="下載當前檔案" aria-label="下載當前檔案" hidden>↓</a>
+
+          <div class="font-controls" title="字號大小">
+            <button class="icon-btn" id="fontDecBtn" aria-label="縮小字號">A-</button>
+            <button class="icon-btn" id="fontIncBtn" aria-label="放大字號">A+</button>
+          </div>
+
+          <div class="theme-dots" role="group" aria-label="閱讀主題">
+            <button class="theme-dot paper active" data-theme="paper" title="宣紙金欄"></button>
+            <button class="theme-dot sepia" data-theme="sepia" title="敦煌古藏"></button>
+            <button class="theme-dot lotus" data-theme="lotus" title="清淨蓮青"></button>
+            <button class="theme-dot ink" data-theme="ink" title="紺紙金字"></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="reader" id="reader">
+        <!-- Home View (Classic Book Cover Sheet) -->
+        <section class="home-view" id="homeView">
+          <div class="sutra-sheet cover-sheet">
+            <div class="sutra-sheet-inner">
+              <span class="corner tl" aria-hidden="true"></span>
+              <span class="corner tr" aria-hidden="true"></span>
+              <span class="corner bl" aria-hidden="true"></span>
+              <span class="corner br" aria-hidden="true"></span>
+
+              <div class="hero">
+                <svg class="lotus-svg" viewBox="-46 -46 92 58" aria-hidden="true">
+                  <g transform="rotate(-66)"><path class="lp-outer" d="M0,0 C-7.54,-8.5 -4.68,-20 0,-25 C4.68,-20 7.54,-8.5 0,0 Z"/></g>
+                  <g transform="rotate(66)"><path class="lp-outer" d="M0,0 C-7.54,-8.5 -4.68,-20 0,-25 C4.68,-20 7.54,-8.5 0,0 Z"/></g>
+                  <g transform="rotate(-44)"><path class="lp-mid" d="M0,0 C-8.7,-10.54 -5.4,-24.8 0,-31 C5.4,-24.8 8.7,-10.54 0,0 Z"/></g>
+                  <g transform="rotate(44)"><path class="lp-mid" d="M0,0 C-8.7,-10.54 -5.4,-24.8 0,-31 C5.4,-24.8 8.7,-10.54 0,0 Z"/></g>
+                  <g transform="rotate(-22)"><path class="lp-inner" d="M0,0 C-9.28,-12.24 -5.76,-28.8 0,-36 C5.76,-28.8 9.28,-12.24 0,0 Z"/></g>
+                  <g transform="rotate(22)"><path class="lp-inner" d="M0,0 C-9.28,-12.24 -5.76,-28.8 0,-36 C5.76,-28.8 9.28,-12.24 0,0 Z"/></g>
+                  <path class="lp-center" d="M0,0 C-10.44,-13.94 -6.48,-32.8 0,-41 C6.48,-32.8 10.44,-13.94 0,0 Z"/>
+                  <line class="l-base1" x1="-34" y1="3" x2="34" y2="3"/>
+                  <line class="l-base2" x1="-22" y1="6.5" x2="22" y2="6.5"/>
+                </svg>
+
+                <h1>藏 經 閣</h1>
+                <div class="ornament">──────────  ❖  ──────────</div>
+                <p class="hero-subtitle">CBETA 佛典閱覽室 · 典藏排版</p>
+                <p class="hero-sub" id="heroStats">收錄 26 部藏經、4,921 部佛典純文字原文（不含校注）。</p>
+
+                <div class="hero-actions" id="resumeWrap" hidden>
+                  <button class="primary-btn" id="resumeBtn">繼續上次閱讀</button>
+                </div>
+              </div>
+
+              <div class="section-block" id="publishedTrBlock" hidden>
+                <h2>已上線整經譯文</h2>
+                <div class="quick-grid" id="publishedTrGrid"></div>
+              </div>
+
+              <div class="section-block">
+                <h2>常用經典直達</h2>
+                <div class="quick-grid" id="quickGrid"></div>
+              </div>
+
+              <div class="section-block">
+                <h2>全部藏經分類</h2>
+                <div class="canon-grid" id="canonGrid"></div>
+              </div>
+
+              <div class="cover-footer-rule" aria-hidden="true"></div>
+              <p class="cover-meta" id="trStatusText">正在檢查譯文目錄…</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reading View (Double-line Gilded Book Page) -->
+        <article class="doc-view" id="docView" hidden>
+          <div class="doc-tools">
+            <div class="doc-nav-row" id="srcNavRow">
+              <button class="nav-btn" id="prevBtn">‹ 上一卷</button>
+              <select id="juanSelect" class="juan-select" aria-label="選擇卷次"></select>
+              <button class="nav-btn" id="nextBtn">下一卷 ›</button>
+            </div>
+
+            <div class="doc-nav-row" id="trNavRow" hidden>
+              <button class="nav-btn" id="trPrevBtn">‹ 上一章</button>
+              <select id="chapterSelect" class="juan-select" aria-label="選擇章節"></select>
+              <button class="nav-btn" id="trNextBtn">下一章 ›</button>
+            </div>
+
+            <div class="doc-subtools">
+              <details class="meta-details" id="metaDetails">
+                <summary>版本與經文資訊</summary>
+                <div class="meta-body" id="metaBody"></div>
+              </details>
+
+              <details class="meta-details toc-drawer" id="inlineTocDetails" hidden>
+                <summary id="inlineTocSummary">展開章節目錄</summary>
+                <div class="toc-classic" id="inlineTocGrid"></div>
+              </details>
+            </div>
+          </div>
+
+          <div class="sutra-sheet reading-sheet">
+            <div class="sutra-sheet-inner">
+              <span class="corner tl" aria-hidden="true"></span>
+              <span class="corner tr" aria-hidden="true"></span>
+              <span class="corner bl" aria-hidden="true"></span>
+              <span class="corner br" aria-hidden="true"></span>
+
+              <div class="running-header">
+                <span id="runningHeaderText">CBETA 佛典閱覽室</span>
+              </div>
+
+              <div class="doc-head" id="docHead">
+                <div class="doc-kicker" id="docKicker"></div>
+                <h1 class="doc-title" id="docTitle"></h1>
+                <div class="ornament">──────────  ❖  ──────────</div>
+              </div>
+
+              <div class="text-stage mode-source" id="textStage">
+                <section class="pane pane-source" id="paneSource">
+                  <div class="sutra-body" id="sutraBody"></div>
+                </section>
+                <section class="pane pane-translation" id="paneTranslation" hidden>
+                  <div class="sutra-body tr-body" id="trBody"></div>
+                </section>
+              </div>
+
+              <div class="sheet-footer">
+                <div class="footer-page-num" id="footPos"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-foot-nav">
+            <button class="nav-btn" id="prevBtnBottom">‹ 上一項</button>
+            <span class="foot-pos" id="footPosMeta"></span>
+            <button class="nav-btn" id="nextBtnBottom">下一項 ›</button>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+  <script src="/static/t2s.js?v=2"></script>
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>
+

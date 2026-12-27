@@ -1,0 +1,27 @@
+[Unit]
+Description=CBETA Buddhist Canon Reader and Whole-Sutra Markdown Admin
+After=network.target
+
+[Service]
+Type=simple
+User=cbeta
+Group=cbeta
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=CBETA_LIBRARY_ROOT=/srv/cbeta-library
+Environment=CBETA_APP_DATA=/srv/cbeta-library/app-data
+Environment=CBETA_HOST=0.0.0.0
+Environment=CBETA_PORT=8866
+ExecStart=/usr/bin/python3 /srv/cbeta-library/app/server.py
+Restart=on-failure
+RestartSec=3
+MemoryMax=256M
+CPUQuota=50%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/srv/cbeta-library/source /srv/cbeta-library/manifests /srv/cbeta-library/app
+ReadWritePaths=/srv/cbeta-library/translations /srv/cbeta-library/app-data
+
+[Install]
+WantedBy=multi-user.target

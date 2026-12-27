@@ -1,0 +1,21 @@
+# Secrets & runtime state
+.env
+.env.*
+app-data/
+auth.json
+reader_secret.key
+audit.jsonl
+backups/
+
+# Private translations (not stored in this repo)
+translations/
+
+# Large archive (attached via GitHub Release v2026-12)
+*.zip
+
+# Python / OS / Editor
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

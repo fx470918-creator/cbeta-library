@@ -1,0 +1,223 @@
+﻿<!doctype html>
+<html lang="zh-Hant" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>譯文管理後台 · 藏經閣</title>
+  <link rel="stylesheet" href="/static/admin.css?v=3">
+</head>
+<body>
+  <!-- Login View -->
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="brand-row">
+        <span class="brand-seal">藏</span>
+        <div>
+          <h1>藏經閣 · 整經譯文後台</h1>
+          <p class="muted">支援整部經 .md 上傳 · 自動解析目錄與偈頌</p>
+        </div>
+      </div>
+      <form id="loginForm" autocomplete="off">
+        <label>管理員帳號
+          <input type="text" id="loginUser" value="admin" required>
+        </label>
+        <label>密碼
+          <input type="password" id="loginPass" required placeholder="請輸入後台密碼">
+        </label>
+        <button type="submit" class="primary-btn full" id="loginBtn">登入後台</button>
+        <div class="msg err" id="loginErr" hidden></div>
+      </form>
+      <div class="login-foot">
+        <a href="/">← 返回閱讀室</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div class="admin-app" id="adminView" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="brand-link">
+          <span class="brand-seal sm">藏</span>
+          <strong>整經譯文後台</strong>
+        </a>
+        <span class="pill" id="statPill">載入中…</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-panel="submit">上傳 / 編輯整經 (.md)</button>
+        <button class="tab-btn" data-panel="batch">批量上傳 (.md / .zip)</button>
+        <button class="tab-btn" data-panel="manage">T 藏進度與管理</button>
+        <button class="tab-btn" data-panel="settings">帳號與紀錄</button>
+      </nav>
+      <div class="topbar-right">
+        <a href="/" class="ghost-btn">返回閱讀室</a>
+        <button class="ghost-btn" id="logoutBtn">登出</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="toast" id="toast" hidden></div>
+
+      <!-- Panel 1: Whole-sutra .md upload & editor -->
+      <section class="panel" id="panel-submit">
+        <div class="card">
+          <div class="form-grid">
+            <label>搜尋並選擇整部經典（經號或經名）
+              <input type="search" id="workSearch" placeholder="輸入 T0279、華嚴、T0002、七佛、T0380、大悲…">
+              <select id="workSelect" size="1"></select>
+            </label>
+            <label>目標語言代碼
+              <input type="text" id="langInput" value="zh-CN" placeholder="例如 zh-CN、zh-TW、en">
+            </label>
+            <label>譯本 / 版本標識
+              <input type="text" id="editionInput" value="baihua-v1" placeholder="例如 baihua-v1">
+            </label>
+          </div>
+          <div class="target-preview" id="targetPreview">儲存路徑：請先選擇經典</div>
+        </div>
+
+        <div class="drop-bar card" id="singleDropZone">
+          <input type="file" id="mdFileInput" accept=".md,.txt,text/markdown,text/plain" hidden>
+          <div class="drop-bar-info">
+            <strong>直接拖入整部經 <code>.md</code> 檔案（相容 <code>.txt</code>）</strong>
+            <span class="muted">自動偵測編碼（utf-8-sig / utf-8 / gb18030）、自動識別經號（如 T10n0279 / T01n0002 / 華嚴經），單檔上限 30 MiB。</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="ghost-btn" id="pickMdBtn">選擇 .md 檔案</button>
+            <button type="button" class="primary-btn" id="directUploadBtn" hidden>直接上傳儲存</button>
+          </div>
+        </div>
+
+        <div class="editor-grid toc-split">
+          <div class="card pane-card">
+            <div class="pane-head">
+              <strong>譯文 Markdown 內容（整部經）</strong>
+              <div class="pane-actions">
+                <span class="muted" id="trCount">0 字</span>
+                <button type="button" class="ghost-btn sm" id="previewTocBtn">解析目錄預覽</button>
+              </div>
+            </div>
+            <textarea id="trText" class="code-area" placeholder="選擇 .md 檔案後可一鍵直接上傳，或在此直接貼上整部經 Markdown 譯文…&#10;&#10;章節規則：# / ## / ### 自動生成目錄；#### 為文內小標題；> 開頭為偈頌（綠色楷體）。"></textarea>
+            <div class="submit-bar">
+              <span class="muted" id="existingTip"></span>
+              <div class="btn-group">
+                <a class="ghost-btn" id="previewLink" target="_blank" hidden>在閱讀室檢視目錄與正文 ↗</a>
+                <button class="primary-btn" id="saveTrBtn">儲存整經譯文 (.md)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card pane-card">
+            <div class="pane-head">
+              <strong>自動解析目錄預覽</strong>
+              <span class="pill" id="tocStatPill">待解析</span>
+            </div>
+            <div class="toc-meta" id="tocMeta">
+              按 <code># / ## / ###</code> 解析章節並自動歸一化層級；<code>####</code> 小標題不進目錄；自動過濾分隔線與 AI 雜句；<code>&gt;</code> 與 <code>「…」</code> 識別為偈頌。
+            </div>
+            <div class="toc-preview-list" id="tocPreviewList">
+              <div class="muted empty-center">選擇 .md 檔或貼上內容後，此處會即時顯示章節目錄。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Batch .md / .zip -->
+      <section class="panel" id="panel-batch" hidden>
+        <div class="card narrow">
+          <h2>批量上傳整經譯文（多個 .md 或 .zip）</h2>
+          <p class="muted desc">
+            可一次選擇多個整部經 <code>.md</code>（相容 <code>.txt</code>），或上傳單個 <code>.zip</code>（上限 <strong>60 MiB</strong>，解壓上限 128 MiB）。系統會依檔名或前 600 字自動匹配 <code>T10n0279 → T0279</code>、<code>T01n0002 → T0002</code>、<code>T12n0380 → T0380</code> 及「七佛經 / 大悲經 / 華嚴經」。
+          </p>
+          <div class="form-grid two">
+            <label>目標語言代碼
+              <input type="text" id="batchLang" value="zh-CN">
+            </label>
+            <label>譯本標識
+              <input type="text" id="batchEdition" value="baihua-v1">
+            </label>
+          </div>
+          <label class="drop-zone" id="batchDropZone">
+            <input type="file" id="batchFileInput" accept=".md,.txt,.zip,application/zip,text/markdown,text/plain" multiple hidden>
+            <div id="batchLabel">點擊選擇多個 <code>.md</code> 檔或 <code>.zip</code> 包，或拖曳至此</div>
+          </label>
+          <button class="primary-btn" id="uploadBatchBtn" disabled>開始批量匯入</button>
+          <div id="batchResult" class="result-box" hidden></div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Manage (T canon 2,457 works progress & color blocks) -->
+      <section class="panel" id="panel-manage" hidden>
+        <div class="card">
+          <div class="pane-head">
+            <div>
+              <h2 style="margin:0">T 大正新脩大藏經（2,457 部）上傳進度</h2>
+              <div class="muted" id="manageEditionNote" style="margin-top:3px">載入中…</div>
+            </div>
+            <div class="btn-group">
+              <select id="manageEditionSelect" style="width:auto;min-width:165px" aria-label="選擇譯本"></select>
+              <button class="ghost-btn" id="refreshManageBtn">重新整理</button>
+            </div>
+          </div>
+
+          <div class="progress-summary" id="progressSummary"></div>
+
+          <div class="manage-toolbar">
+            <div class="filter-pills" id="manageFilters">
+              <button class="pill-btn active" data-filter="all">全部 <span id="cntAll">2457</span></button>
+              <button class="pill-btn ok" data-filter="uploaded">已上傳 <span id="cntUp">0</span></button>
+              <button class="pill-btn miss" data-filter="missing">未上傳 <span id="cntMiss">2457</span></button>
+            </div>
+            <input type="search" id="manageSearch" class="manage-search" placeholder="簡繁搜尋經號或經名… 如 T0279、七佛、华严">
+            <div class="filter-pills" id="manageViewSwitch">
+              <button class="pill-btn active" data-view="grid">色塊</button>
+              <button class="pill-btn" data-view="list">列表</button>
+            </div>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="swatch up"></i>已上傳（點擊可編輯 / 預覽）</span>
+            <span class="legend-item"><i class="swatch miss"></i>未上傳（點擊可直接去上傳）</span>
+          </div>
+
+          <div id="manageBody" class="manage-body">載入中…</div>
+        </div>
+      </section>
+
+      <!-- Panel 4: Settings & Audit -->
+      <section class="panel" id="panel-settings" hidden>
+        <div class="settings-grid">
+          <div class="card">
+            <h2>修改後台密碼</h2>
+            <form id="pwForm" autocomplete="off">
+              <label>目前密碼
+                <input type="password" id="oldPw" required>
+              </label>
+              <label>新密碼（至少 8 個字元）
+                <input type="password" id="newPw" minlength="8" required>
+              </label>
+              <label>再次輸入新密碼
+                <input type="password" id="newPw2" minlength="8" required>
+              </label>
+              <button type="submit" class="primary-btn">更新密碼</button>
+            </form>
+            <p class="muted tip">提示：目前站點走 HTTP（<code>:8866</code>），若日後長期對多人開放，建議配置域名 + HTTPS 反向代理。</p>
+          </div>
+          <div class="card">
+            <div class="pane-head">
+              <h2>最近操作紀錄（最多 60 條）</h2>
+              <button class="ghost-btn" id="refreshAuditBtn">重新整理</button>
+            </div>
+            <div class="audit-list" id="auditList">載入中…</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/t2s.js?v=2"></script>
+  <script src="/static/admin.js?v=7"></script>
+</body>
+</html>
+
