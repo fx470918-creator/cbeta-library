@@ -7,8 +7,8 @@ reader_secret.key
 audit.jsonl
 backups/
 
-# Private translations (not stored in this repo)
-translations/
+# Translations are now publicly included in this repo
+# translations/
 
 # Large archive (attached via GitHub Release v2026-12)
 *.zip
